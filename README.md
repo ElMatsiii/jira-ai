@@ -248,15 +248,18 @@ kubectl apply -f k8s/namespace.yaml
 kubectl apply -f k8s/apps/secrets.example.yaml
 ```
 
-### Paso 3: Desplegar infraestructura y aplicaciones
+### Paso 3: Desplegar almacenamiento persistente, infraestructura y aplicaciones
 ```powershell
-# 1. Bases de datos (PostgreSQL x2, MongoDB), Zookeeper y Kafka
+# 1. Volumenes persistentes (PVC) para conservar cuentas, proyectos, sprints y analitica entre reinicios
+kubectl apply -f k8s/infrastructure/storage-pvcs.yaml
+
+# 2. Bases de datos (PostgreSQL x2, MongoDB), Zookeeper y Kafka
 kubectl apply -f k8s/infrastructure/databases-and-kafka.yaml
 
-# 2. Job que crea los topics (issues.events, analytics.query, analytics.reply)
+# 3. Job que crea los topics (issues.events, analytics.query, analytics.reply)
 kubectl apply -f k8s/infrastructure/kafka-topics-job.yaml
 
-# 3. Microservicios (MS1, MS2, MS3), Agente MCP, BFF Gateway y Frontend Web (2 replicas)
+# 4. Microservicios (MS1, MS2, MS3), Agente MCP, BFF Gateway y Frontend Web (2 replicas)
 kubectl apply -f k8s/apps/microservices-and-bff.yaml
 ```
 
@@ -273,10 +276,11 @@ kubectl get svc -n jira-ai
   - **JIRAN'T Web:** `http://localhost`
   - **BFF GraphQL:** `http://localhost:4000/graphql`
 
-### Detener y limpiar las cargas en Kubernetes
+### Detener y limpiar las cargas en Kubernetes (conservando los datos)
 ```powershell
 kubectl delete -f k8s/apps/microservices-and-bff.yaml `
   -f k8s/infrastructure/databases-and-kafka.yaml `
   -f k8s/infrastructure/kafka-topics-job.yaml `
   --ignore-not-found=true
 ```
+Al mantener `k8s/infrastructure/storage-pvcs.yaml` separado, los volumenes persistentes (`pg-issues-pvc`, `pg-sprints-pvc`, `mongo-analytics-pvc`) no se borran y las cuentas/proyectos siguen intactos al volver a levantar el clúster. Si deseas borrar también todos los datos almacenados, ejecuta además `kubectl delete -f k8s/infrastructure/storage-pvcs.yaml`.

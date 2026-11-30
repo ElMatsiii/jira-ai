@@ -6,6 +6,8 @@ metadata:
   namespace: jira-ai
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: postgres-issues
@@ -24,8 +26,17 @@ spec:
               value: "jira_password"
             - name: POSTGRES_DB
               value: "issues_db"
+            - name: PGDATA
+              value: "/var/lib/postgresql/data/pgdata"
           ports:
             - containerPort: 5432
+          volumeMounts:
+            - name: pg-issues-storage
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: pg-issues-storage
+          persistentVolumeClaim:
+            claimName: pg-issues-pvc
 ---
 apiVersion: v1
 kind: Service
@@ -47,6 +58,8 @@ metadata:
   namespace: jira-ai
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: postgres-sprints
@@ -65,8 +78,17 @@ spec:
               value: "jira_password"
             - name: POSTGRES_DB
               value: "sprints_db"
+            - name: PGDATA
+              value: "/var/lib/postgresql/data/pgdata"
           ports:
             - containerPort: 5432
+          volumeMounts:
+            - name: pg-sprints-storage
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: pg-sprints-storage
+          persistentVolumeClaim:
+            claimName: pg-sprints-pvc
 ---
 apiVersion: v1
 kind: Service
@@ -88,6 +110,8 @@ metadata:
   namespace: jira-ai
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: mongo-analytics
@@ -101,6 +125,13 @@ spec:
           image: mongo:7.0
           ports:
             - containerPort: 27017
+          volumeMounts:
+            - name: mongo-analytics-storage
+              mountPath: /data/db
+      volumes:
+        - name: mongo-analytics-storage
+          persistentVolumeClaim:
+            claimName: mongo-analytics-pvc
 ---
 apiVersion: v1
 kind: Service

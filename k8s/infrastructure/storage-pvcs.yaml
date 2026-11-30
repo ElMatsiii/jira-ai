@@ -1,0 +1,38 @@
+# Persistent Volume Claims for JIRAN'T databases in Kubernetes.
+# Kept in a separate file so stopping workloads (`kubectl delete -f k8s/infrastructure/databases-and-kafka.yaml`)
+# preserves all accounts, projects, sprints, issues, and analytics across restarts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-issues-pvc
+  namespace: jira-ai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-sprints-pvc
+  namespace: jira-ai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-analytics-pvc
+  namespace: jira-ai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
